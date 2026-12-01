@@ -1,4 +1,9 @@
-import { CMS_REQUEST_TIMEOUT_MS, PAGE_SIZE, PushSubscriptionsRepositoryCms } from './PushSubscriptionsRepositoryCms'
+import {
+  CACHE_TIME,
+  CMS_REQUEST_TIMEOUT_MS,
+  PAGE_SIZE,
+  PushSubscriptionsRepositoryCms,
+} from './PushSubscriptionsRepositoryCms'
 
 // Keep the real openapi-fetch client (the bug was in how it serialises the query string),
 // but build it here so the tests don't depend on CMS_* being set before module load.
@@ -209,6 +214,22 @@ describe('PushSubscriptionsRepositoryCms', () => {
       expect(requested).toHaveLength(3)
       expect(results[1]).toEqual(results[0])
       expect(results[2]).toEqual(results[0])
+    })
+
+    it('serves the cached accounts until CACHE_TIME has passed, then walks again', async () => {
+      const requested = mockStrapiList(accounts(1))
+      const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000)
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      await repository.getAllSubscribedAccounts()
+      now.mockReturnValue(1_000_000 + CACHE_TIME)
+      await repository.getAllSubscribedAccounts()
+      expect(requested).toHaveLength(1)
+
+      now.mockReturnValue(1_000_000 + CACHE_TIME + 1)
+      await repository.getAllSubscribedAccounts()
+      expect(requested).toHaveLength(2)
+      now.mockRestore()
     })
 
     it('retries on the next call after a failed refresh', async () => {

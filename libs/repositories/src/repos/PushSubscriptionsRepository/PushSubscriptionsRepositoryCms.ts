@@ -11,7 +11,7 @@ import { PushSubscriptionsRepository } from './PushSubscriptionsRepository'
 
 export const PAGE_SIZE = 100
 const MAX_PAGES = 1000
-const CACHE_TIME = 30000
+export const CACHE_TIME = 30000
 export const CMS_REQUEST_TIMEOUT_MS = 10_000
 
 /**
