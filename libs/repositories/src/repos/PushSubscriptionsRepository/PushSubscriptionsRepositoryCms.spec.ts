@@ -195,6 +195,31 @@ describe('PushSubscriptionsRepositoryCms', () => {
       expect(requested).toHaveLength(2)
     })
 
+    it('shares one page walk between callers that arrive while it is running', async () => {
+      // notification-producer shares one instance across all its producers (25 in prod)
+      const requested = mockStrapiList(accounts(PAGE_SIZE * 2 + 1))
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      const results = await Promise.all([
+        repository.getAllSubscribedAccounts(),
+        repository.getAllSubscribedAccounts(),
+        repository.getAllSubscribedAccounts(),
+      ])
+
+      expect(requested).toHaveLength(3)
+      expect(results[1]).toEqual(results[0])
+      expect(results[2]).toEqual(results[0])
+    })
+
+    it('retries on the next call after a failed refresh', async () => {
+      mockStrapiList(accounts(1))
+      mockedFetch.mockRejectedValueOnce(new Error('cms down'))
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      await expect(repository.getAllSubscribedAccounts()).rejects.toThrow(/cms down/)
+      await expect(repository.getAllSubscribedAccounts()).resolves.toEqual(accounts(1))
+    })
+
     it('lowercases and de-duplicates accounts', async () => {
       mockStrapiList(['0xABC', '0xabc', '0xDeF'])
 
