@@ -14,15 +14,11 @@ import {
 } from '@cowprotocol/services'
 import { PushNotification } from '@cowprotocol/notifications'
 import TelegramBot from 'node-telegram-bot-api'
-import { CmsTelegramSubscription, PushSubscriptionsRepository, redisClient } from '@cowprotocol/repositories'
+import { PushSubscriptionsRepository, redisClient } from '@cowprotocol/repositories'
 import { handleStartCommand } from './startCommand'
 import { handleUnsubscribeCallback, handleUnsubscribeCommand } from './unsubscribeFlow'
 
 const WAIT_TIME = ms(`10s`)
-const SUBSCRIPTION_CACHE_TIME = ms(`5m`)
-
-const SUBSCRIPTION_CACHE = new Map<string, CmsTelegramSubscription[]>()
-const LAST_SUBSCRIPTION_CHECK = new Map<string, Date>()
 
 let telegramBot: TelegramBot
 
@@ -73,21 +69,6 @@ async function mainLoop() {
   })
 }
 
-async function getSubscriptions(
-  account: string,
-  pushSubscriptionsRepository: PushSubscriptionsRepository
-): Promise<CmsTelegramSubscription[]> {
-  // Get the subscriptions for this account
-  const lastCheck = LAST_SUBSCRIPTION_CHECK.get(account)
-  if (!lastCheck || lastCheck.getTime() + SUBSCRIPTION_CACHE_TIME < Date.now()) {
-    // Get the subscriptions for this account (if we haven't checked in a while)
-    const subscriptionForAccount = await pushSubscriptionsRepository.getTelegramSubscriptionsForAccount(account)
-    SUBSCRIPTION_CACHE.set(account, subscriptionForAccount)
-  }
-
-  return SUBSCRIPTION_CACHE.get(account) || []
-}
-
 async function sendNotificationToTelegram(
   notification: PushNotification,
   pushSubscriptionsRepository: PushSubscriptionsRepository
@@ -99,11 +80,13 @@ async function sendNotificationToTelegram(
     )}`
   )
 
-  // Get the subscriptions for this account
-  const telegramSubscriptions = await getSubscriptions(account, pushSubscriptionsRepository).catch((error) => {
-    logger.error(error, `Error getting subscriptions for account ${account}`)
-    return null
-  })
+  // Not cached: one lookup per notification is low volume, and a fresh read means /unsubscribe applies immediately
+  const telegramSubscriptions = await pushSubscriptionsRepository
+    .getTelegramSubscriptionsForAccount(account)
+    .catch((error) => {
+      logger.error(error, `Error getting subscriptions for account ${account}`)
+      return null
+    })
 
   if (!telegramSubscriptions) {
     return false

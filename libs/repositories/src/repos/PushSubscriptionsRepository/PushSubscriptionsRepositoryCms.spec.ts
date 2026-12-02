@@ -1,4 +1,9 @@
-import { CMS_REQUEST_TIMEOUT_MS, PAGE_SIZE, PushSubscriptionsRepositoryCms } from './PushSubscriptionsRepositoryCms'
+import {
+  CACHE_TIME,
+  CMS_REQUEST_TIMEOUT_MS,
+  PAGE_SIZE,
+  PushSubscriptionsRepositoryCms,
+} from './PushSubscriptionsRepositoryCms'
 
 // Keep the real openapi-fetch client (the bug was in how it serialises the query string),
 // but build it here so the tests don't depend on CMS_* being set before module load.
@@ -193,6 +198,47 @@ describe('PushSubscriptionsRepositoryCms', () => {
       expect(result).toHaveLength(PAGE_SIZE)
       expect(result).toContain('0xlast')
       expect(requested).toHaveLength(2)
+    })
+
+    it('shares one page walk between callers that arrive while it is running', async () => {
+      // notification-producer shares one instance across all its producers (25 in prod)
+      const requested = mockStrapiList(accounts(PAGE_SIZE * 2 + 1))
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      const results = await Promise.all([
+        repository.getAllSubscribedAccounts(),
+        repository.getAllSubscribedAccounts(),
+        repository.getAllSubscribedAccounts(),
+      ])
+
+      expect(requested).toHaveLength(3)
+      expect(results[1]).toEqual(results[0])
+      expect(results[2]).toEqual(results[0])
+    })
+
+    it('serves the cached accounts until CACHE_TIME has passed, then walks again', async () => {
+      const requested = mockStrapiList(accounts(1))
+      const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000)
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      await repository.getAllSubscribedAccounts()
+      now.mockReturnValue(1_000_000 + CACHE_TIME)
+      await repository.getAllSubscribedAccounts()
+      expect(requested).toHaveLength(1)
+
+      now.mockReturnValue(1_000_000 + CACHE_TIME + 1)
+      await repository.getAllSubscribedAccounts()
+      expect(requested).toHaveLength(2)
+      now.mockRestore()
+    })
+
+    it('retries on the next call after a failed refresh', async () => {
+      mockStrapiList(accounts(1))
+      mockedFetch.mockRejectedValueOnce(new Error('cms down'))
+      const repository = new PushSubscriptionsRepositoryCms()
+
+      await expect(repository.getAllSubscribedAccounts()).rejects.toThrow(/cms down/)
+      await expect(repository.getAllSubscribedAccounts()).resolves.toEqual(accounts(1))
     })
 
     it('lowercases and de-duplicates accounts', async () => {

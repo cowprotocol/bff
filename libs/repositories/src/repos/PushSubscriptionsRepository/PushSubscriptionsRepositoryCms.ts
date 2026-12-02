@@ -11,7 +11,7 @@ import { PushSubscriptionsRepository } from './PushSubscriptionsRepository'
 
 export const PAGE_SIZE = 100
 const MAX_PAGES = 1000
-const CACHE_TIME = 30000
+export const CACHE_TIME = 30000
 export const CMS_REQUEST_TIMEOUT_MS = 10_000
 
 /**
@@ -22,20 +22,31 @@ export const CMS_REQUEST_TIMEOUT_MS = 10_000
 export class PushSubscriptionsRepositoryCms implements PushSubscriptionsRepository {
   private lastCheck: number | null = null
   private cachedAccounts: string[] | null = null
+  private refreshing: Promise<string[]> | null = null
 
   async getAllSubscribedAccounts(): Promise<string[]> {
-    const now = Date.now()
-    if (!this.cachedAccounts || !this.lastCheck || now - this.lastCheck > CACHE_TIME) {
-      const accounts = uniqueLowercase(await getAllSubscribedAccounts())
-      // The cache refreshes every 30s, so only log when the watched set actually changes
-      if (accounts.length !== this.cachedAccounts?.length) {
-        logger.info(`[PushSubscriptionsRepositoryCms] Watching ${accounts.length} subscribed account(s)`)
-      }
-      this.cachedAccounts = accounts
-      this.lastCheck = now
+    if (this.cachedAccounts && this.lastCheck && Date.now() - this.lastCheck <= CACHE_TIME) {
       return this.cachedAccounts
     }
-    return this.cachedAccounts || []
+
+    // Callers arriving while a refresh walks the pages wait for it instead of starting their own:
+    // notification-producer shares this instance across every producer, and each walk is one CMS request per page.
+    this.refreshing ??= this.refreshSubscribedAccounts().finally(() => {
+      this.refreshing = null
+    })
+    return this.refreshing
+  }
+
+  private async refreshSubscribedAccounts(): Promise<string[]> {
+    const now = Date.now()
+    const accounts = uniqueLowercase(await getAllSubscribedAccounts())
+    // The cache refreshes every 30s, so only log when the watched set actually changes
+    if (accounts.length !== this.cachedAccounts?.length) {
+      logger.info(`[PushSubscriptionsRepositoryCms] Watching ${accounts.length} subscribed account(s)`)
+    }
+    this.cachedAccounts = accounts
+    this.lastCheck = now
+    return accounts
   }
 
   async getTelegramSubscriptionsForAccount(account: string): Promise<CmsTelegramSubscription[]> {
