@@ -4,7 +4,7 @@ import type { AffiliateStatsRow, TraderActivityRow, TraderStatsRow } from './Aff
 import type { AffiliateStatsRowRaw, TraderActivityRowRaw, TraderStatsRowRaw } from './AffiliateStatsService.types'
 import { isNumeric, isRecord, isString, toNumber } from '../utils/type-checking-utils'
 
-const BLOCKCHAIN_TO_CHAIN_ID: Record<string, SupportedChainId> = {
+const BLOCKCHAIN_TO_CHAIN_ID: Record<string, number> = {
   arbitrum: SupportedChainId.ARBITRUM_ONE,
   arbitrum_one: SupportedChainId.ARBITRUM_ONE,
   avalanche: SupportedChainId.AVALANCHE,
@@ -14,7 +14,8 @@ const BLOCKCHAIN_TO_CHAIN_ID: Record<string, SupportedChainId> = {
   ethereum: SupportedChainId.MAINNET,
   ink: SupportedChainId.INK,
   gnosis: SupportedChainId.GNOSIS_CHAIN,
-  linea: SupportedChainId.LINEA,
+  // Linea is no longer supported, but Dune still returns its past trades, and an unmapped blockchain throws.
+  linea: 59144,
   mainnet: SupportedChainId.MAINNET,
   plasma: SupportedChainId.PLASMA,
   polygon: SupportedChainId.POLYGON,
@@ -139,7 +140,7 @@ export function normalizeAffiliateStatsRow(row: AffiliateStatsRowRaw): Affiliate
   }
 }
 
-function getChainId(blockchain: string): SupportedChainId {
+function getChainId(blockchain: string): number {
   const normalizedBlockchain = blockchain.trim().toLowerCase()
   const chainId = BLOCKCHAIN_TO_CHAIN_ID[normalizedBlockchain]
 

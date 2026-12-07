@@ -154,6 +154,18 @@ describe('AffiliateStatsServiceImpl', () => {
     expect(duneRepository.getQueryResultsMock).toHaveBeenCalledTimes(1)
   })
 
+  it('still maps past Linea trades', async () => {
+    const duneRepository = new MockDuneRepository()
+    duneRepository.getQueryResultsMock.mockResolvedValue(
+      duneRepository.createResult([createTraderActivityRowRaw({ blockchain: 'linea' })])
+    )
+
+    const service = new AffiliateStatsServiceImpl(duneRepository, 60_000)
+    const result = await service.getTraderActivity(TRADER_ADDRESS)
+
+    expect(result.rows[0].chain_id).toBe(59144)
+  })
+
   it('throws for unsupported blockchains in trader activity rows', async () => {
     const duneRepository = new MockDuneRepository()
     duneRepository.getQueryResultsMock.mockResolvedValue(

@@ -16,7 +16,6 @@ export const MORALIS_CLIENT_NETWORK_MAPPING = {
   [SupportedChainId.AVALANCHE]: 'avalanche',
   [SupportedChainId.BASE]: 'base',
   [SupportedChainId.BNB]: 'bsc',
-  [SupportedChainId.LINEA]: 'linea',
   [SupportedChainId.PLASMA]: null,
   [SupportedChainId.INK]: null,
   [SupportedChainId.ROBINHOOD]: null,

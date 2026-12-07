@@ -15,7 +15,6 @@ export const ETHPLORER_BASE_URL = {
   [SupportedChainId.POLYGON]: null,
   [SupportedChainId.AVALANCHE]: null,
   [SupportedChainId.BNB]: 'https://api.binplorer.com',
-  [SupportedChainId.LINEA]: 'https://api.lineaplorer.build',
   [SupportedChainId.PLASMA]: null,
   [SupportedChainId.INK]: null,
   [SupportedChainId.ROBINHOOD]: null,
