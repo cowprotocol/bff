@@ -1096,84 +1096,84 @@
   dependencies:
     openapi-fetch "^0.9.3"
 
-"@cowprotocol/cow-sdk@^9.3.0":
-  version "9.3.0"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/cow-sdk/-/cow-sdk-9.3.0.tgz#c86c99d80bc1e7a030ae7fbaf0469198f5cd92d7"
-  integrity sha512-rFtDCAJslWErDStvWW6BqyJ6yCzljdyM85eCH/ot37oXA/Nfnz7B4uhih0KPoTpF3hj1lVcu86xFzEoNwk6ToQ==
+"@cowprotocol/cow-sdk@^10.0.0":
+  version "10.0.0"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/cow-sdk/-/cow-sdk-10.0.0.tgz#687d1345683402a7f74dcb398357ede45d2b2fc1"
+  integrity sha512-IIzgFXz1iV736a9FjU5CI1V43yT+M/x/u6XMQpnVaJZzP92cEP4PZlg+00EpgKXAEgm0DGbf/8JdOkjnVrEYlg==
   dependencies:
-    "@cowprotocol/sdk-app-data" "6.0.12"
-    "@cowprotocol/sdk-common" "0.14.6"
-    "@cowprotocol/sdk-config" "2.11.0"
-    "@cowprotocol/sdk-contracts-ts" "3.7.6"
-    "@cowprotocol/sdk-order-book" "4.5.0"
-    "@cowprotocol/sdk-order-signing" "1.1.22"
-    "@cowprotocol/sdk-trading" "2.7.10"
+    "@cowprotocol/sdk-app-data" "6.1.4"
+    "@cowprotocol/sdk-common" "0.14.11"
+    "@cowprotocol/sdk-config" "3.0.0"
+    "@cowprotocol/sdk-contracts-ts" "5.0.0"
+    "@cowprotocol/sdk-order-book" "5.0.0"
+    "@cowprotocol/sdk-order-signing" "1.1.30"
+    "@cowprotocol/sdk-trading" "2.8.6"
 
-"@cowprotocol/sdk-app-data@6.0.12":
-  version "6.0.12"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-app-data/-/sdk-app-data-6.0.12.tgz#ccdee60f5d134f4521647b3884d3f49218ffa4cd"
-  integrity sha512-XLYC6wyKYzRmiJL8V0BieCWa7DrswlXkvXeCurHE8MxHDHb4JUP2SWdEJtvmGlvIxMEEun4AhFAhIoxrGqUjng==
+"@cowprotocol/sdk-app-data@6.1.4":
+  version "6.1.4"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-app-data/-/sdk-app-data-6.1.4.tgz#da5f2519544a5b43fed438870735c3c6329b20cb"
+  integrity sha512-OCI1srQJN+eH3HNbmxPWJP6VYK+2Rb3NUIVFA4d6dx2x8PwhRYMwL8MaDYW7/t+mqwDONMafXfVHCufgw5bIjw==
   dependencies:
-    "@cowprotocol/sdk-common" "0.14.6"
+    "@cowprotocol/sdk-common" "0.14.11"
     ajv "^8.11.0"
     json-stringify-deterministic "^1.0.8"
     multiformats "^9.6.4"
 
-"@cowprotocol/sdk-common@0.14.6":
-  version "0.14.6"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-common/-/sdk-common-0.14.6.tgz#c7183f908427386549aefffa11a01387c085ff9b"
-  integrity sha512-5RKiQtloFGM2Cu8Teku8iRYHwcjxGZQb9dXEmrU1HOrDijpLESilFBcZ0p0Zg9vrvlLKOB1AMjj0EmV7rnLmDw==
+"@cowprotocol/sdk-common@0.14.11":
+  version "0.14.11"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-common/-/sdk-common-0.14.11.tgz#b33d0988f3f502a61bceee1282772679cbef2aba"
+  integrity sha512-5yPKrvQzC+Z4mOhKc6q1P58LHC4Y/0/4swvfOYO31VNJG+qmOxX3SdVCihdJHSj8vSEvNWnY4roMTBieavMTwA==
   dependencies:
-    "@cowprotocol/sdk-config" "2.11.0"
+    "@cowprotocol/sdk-config" "3.0.0"
 
-"@cowprotocol/sdk-config@2.11.0":
-  version "2.11.0"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-config/-/sdk-config-2.11.0.tgz#5fa8381bc523971344a326057d3e276e9e4aa81e"
-  integrity sha512-hbFFBN2HMXjaW+YjrQzNNXnXMmbSqHbHnltxBph+Uy58Ku+UDfq/f8mLCMOTvc1Yi+cWnK33FvK7sWVJHqTZ7w==
+"@cowprotocol/sdk-config@3.0.0":
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-config/-/sdk-config-3.0.0.tgz#124353a15379cc456045442ed6a5d678f2ea8f42"
+  integrity sha512-lYwzrTgaENCyb97SAL2lk8xxrcv8lVD5pJ+u7FMVncW+YiiSF4ECZ55/fwInPCrl5STv5CrtvvRUO1kSszfQUA==
   dependencies:
     exponential-backoff "^3.1.1"
     limiter "^2.1.0"
 
-"@cowprotocol/sdk-contracts-ts@3.7.6":
-  version "3.7.6"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-contracts-ts/-/sdk-contracts-ts-3.7.6.tgz#574b7412a69be3dcb5d38dc272badf0e23703de8"
-  integrity sha512-7gju0jOpoM5MCRO1drU0WOvHMf7qMVxJVcxAdd0939/qbdUMYi3hV9SpJhNk+fdcBgG2lossf3ncBH9rjO7ebA==
+"@cowprotocol/sdk-contracts-ts@5.0.0":
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-contracts-ts/-/sdk-contracts-ts-5.0.0.tgz#341e92e6d23fa94dc2214037ae857a19bee5725c"
+  integrity sha512-KjoPhjYUCOtDg8fOlVgSFgikomNs3XErGv6SqqaBQ/A+5Z1Llf1RlrBA0cRXYxJBet4f0ieKsAyce6I7ajb19Q==
   dependencies:
-    "@cowprotocol/sdk-common" "0.14.6"
-    "@cowprotocol/sdk-config" "2.11.0"
+    "@cowprotocol/sdk-common" "0.14.11"
+    "@cowprotocol/sdk-config" "3.0.0"
 
-"@cowprotocol/sdk-order-book@4.5.0":
-  version "4.5.0"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-order-book/-/sdk-order-book-4.5.0.tgz#06532c14e5e722a5503aea91a3b12adc4c951f04"
-  integrity sha512-M9Z6BdG24ebfmQv+it/rpKeZRmcJ5D8cRP0psB/zvJHzp/zBfo/VYdbdXbtjL/TrcspP7nqBlUfcoWrYacHVPQ==
+"@cowprotocol/sdk-order-book@5.0.0":
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-order-book/-/sdk-order-book-5.0.0.tgz#2be1fb510fc1a57557aeb99366548c3f156fed7d"
+  integrity sha512-yEeGkSGrmSzoECi8CvG/Gb6Xb2btD9eUnCPFLj/DuDcNIO6XqzoxIBRMh3FpT1vDGIRIdQrc8duzQ1MCizO9YA==
   dependencies:
-    "@cowprotocol/sdk-common" "0.14.6"
-    "@cowprotocol/sdk-config" "2.11.0"
+    "@cowprotocol/sdk-common" "0.14.11"
+    "@cowprotocol/sdk-config" "3.0.0"
     cross-fetch "^3.2.0"
     exponential-backoff "^3.1.2"
     limiter "^3.0.0"
 
-"@cowprotocol/sdk-order-signing@1.1.22":
-  version "1.1.22"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-order-signing/-/sdk-order-signing-1.1.22.tgz#7080583adbc8ad85819b1c7ededd05039abdd8b3"
-  integrity sha512-mWn1UjYtBHBtK+iVRFvHp2KP4rXd1QKjlzfDGgJy/uLcU9oQYYoEpuvqT/N6kRCLVL8sgqkwrvrVpVMWZyvLZg==
+"@cowprotocol/sdk-order-signing@1.1.30":
+  version "1.1.30"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-order-signing/-/sdk-order-signing-1.1.30.tgz#5b32444a44e0d3254a722b9d5c2cc4ad725d793a"
+  integrity sha512-W8IvMzYLFzi56XuTPrhQQ5aXoaOvZYKC2t2vCzv7MlWV3nWWrl4sa4RBb0eoMkJQ5YTO9AljmcPKYvKCPg26ew==
   dependencies:
-    "@cowprotocol/sdk-common" "0.14.6"
-    "@cowprotocol/sdk-config" "2.11.0"
-    "@cowprotocol/sdk-contracts-ts" "3.7.6"
-    "@cowprotocol/sdk-order-book" "4.5.0"
+    "@cowprotocol/sdk-common" "0.14.11"
+    "@cowprotocol/sdk-config" "3.0.0"
+    "@cowprotocol/sdk-contracts-ts" "5.0.0"
+    "@cowprotocol/sdk-order-book" "5.0.0"
 
-"@cowprotocol/sdk-trading@2.7.10":
-  version "2.7.10"
-  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-trading/-/sdk-trading-2.7.10.tgz#4284682811b2069d0cd7d19852a77034faed5fe0"
-  integrity sha512-9Zeo4HUuZyE4/R3Vce7g4kjRWbbSyk+r+E+Xk0CWiFWxiPbRxLXO7DFjrUPdrBgNBokC0bO8hUZkqQGKXaLheA==
+"@cowprotocol/sdk-trading@2.8.6":
+  version "2.8.6"
+  resolved "https://registry.yarnpkg.com/@cowprotocol/sdk-trading/-/sdk-trading-2.8.6.tgz#b65c57b6c9f2f669a9a779ac8849360abd712a2b"
+  integrity sha512-8IERKc6bYmA/EXpYlnNFxGSo9KgrGdgXekkUi1+X7u7pmrz63GJeli2QmYEJgN44xJ1ZURRAG1uj1Sx+xiL88w==
   dependencies:
-    "@cowprotocol/sdk-app-data" "6.0.12"
-    "@cowprotocol/sdk-common" "0.14.6"
-    "@cowprotocol/sdk-config" "2.11.0"
-    "@cowprotocol/sdk-contracts-ts" "3.7.6"
-    "@cowprotocol/sdk-order-book" "4.5.0"
-    "@cowprotocol/sdk-order-signing" "1.1.22"
+    "@cowprotocol/sdk-app-data" "6.1.4"
+    "@cowprotocol/sdk-common" "0.14.11"
+    "@cowprotocol/sdk-config" "3.0.0"
+    "@cowprotocol/sdk-contracts-ts" "5.0.0"
+    "@cowprotocol/sdk-order-book" "5.0.0"
+    "@cowprotocol/sdk-order-signing" "1.1.30"
     deepmerge "^4.3.1"
 
 "@cspotcode/source-map-support@^0.8.0":

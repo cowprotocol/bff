@@ -18,7 +18,6 @@ const chainToDbNameMap = {
   [SupportedChainId.ARBITRUM_ONE]: 'arbitrum-one',
   [SupportedChainId.BNB]: 'bnb',
   [SupportedChainId.SEPOLIA]: 'sepolia',
-  [SupportedChainId.LINEA]: 'linea',
   [SupportedChainId.PLASMA]: 'plasma',
   [SupportedChainId.INK]: 'ink',
   [SupportedChainId.ROBINHOOD]: 'robinhood',

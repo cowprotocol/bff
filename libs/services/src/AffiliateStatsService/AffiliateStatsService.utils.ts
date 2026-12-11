@@ -14,7 +14,6 @@ const BLOCKCHAIN_TO_CHAIN_ID: Record<string, SupportedChainId> = {
   ethereum: SupportedChainId.MAINNET,
   ink: SupportedChainId.INK,
   gnosis: SupportedChainId.GNOSIS_CHAIN,
-  linea: SupportedChainId.LINEA,
   mainnet: SupportedChainId.MAINNET,
   plasma: SupportedChainId.PLASMA,
   polygon: SupportedChainId.POLYGON,
@@ -101,9 +100,16 @@ export function normalizeTraderStatsRow(row: TraderStatsRowRaw): TraderStatsRow 
   }
 }
 
-export function normalizeTraderActivityRow(row: TraderActivityRowRaw): TraderActivityRow {
+/** Returns undefined for chains we don't serve, e.g. removed ones whose past trades are still on Dune. */
+export function normalizeTraderActivityRow(row: TraderActivityRowRaw): TraderActivityRow | undefined {
+  const chainId = BLOCKCHAIN_TO_CHAIN_ID[row.blockchain.trim().toLowerCase()]
+
+  if (!chainId) {
+    return undefined
+  }
+
   return {
-    chain_id: getChainId(row.blockchain),
+    chain_id: chainId,
     creation_date: row.creation_date,
     tx_hash: row.tx_hash,
     order_uid: row.order_uid,
@@ -137,17 +143,6 @@ export function normalizeAffiliateStatsRow(row: AffiliateStatsRowRaw): Affiliate
     active_traders: toNumber(row.active_traders, 'active_traders'),
     total_traders: toNumber(row.total_traders, 'total_traders'),
   }
-}
-
-function getChainId(blockchain: string): SupportedChainId {
-  const normalizedBlockchain = blockchain.trim().toLowerCase()
-  const chainId = BLOCKCHAIN_TO_CHAIN_ID[normalizedBlockchain]
-
-  if (!chainId) {
-    throw new Error(`Unsupported affiliate trader activity blockchain: ${blockchain}`)
-  }
-
-  return chainId
 }
 
 function toDecimalString(value: number | string, fieldName: string): string {

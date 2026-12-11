@@ -40,7 +40,6 @@ describe('UsdRepositoryCoingecko', () => {
      */
     it.each([
       [SupportedChainId.BASE, 'ethereum'],
-      [SupportedChainId.LINEA, 'ethereum'],
       [SupportedChainId.INK, 'ethereum'],
       [SupportedChainId.BNB, 'binancecoin'],
       [SupportedChainId.POLYGON, 'polygon-ecosystem-token'],

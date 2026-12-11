@@ -154,16 +154,18 @@ describe('AffiliateStatsServiceImpl', () => {
     expect(duneRepository.getQueryResultsMock).toHaveBeenCalledTimes(1)
   })
 
-  it('throws for unsupported blockchains in trader activity rows', async () => {
+  it('skips trader activity rows from unsupported blockchains', async () => {
     const duneRepository = new MockDuneRepository()
     duneRepository.getQueryResultsMock.mockResolvedValue(
-      duneRepository.createResult([createTraderActivityRowRaw({ blockchain: 'unknown-chain' })])
+      duneRepository.createResult([
+        createTraderActivityRowRaw({ blockchain: 'unknown-chain' }),
+        createTraderActivityRowRaw(),
+      ])
     )
 
     const service = new AffiliateStatsServiceImpl(duneRepository, 60_000)
+    const result = await service.getTraderActivity(TRADER_ADDRESS)
 
-    await expect(service.getTraderActivity(TRADER_ADDRESS)).rejects.toThrow(
-      'Unsupported affiliate trader activity blockchain: unknown-chain'
-    )
+    expect(result.rows.map((row) => row.chain_id)).toEqual([SupportedChainId.MAINNET])
   })
 })
