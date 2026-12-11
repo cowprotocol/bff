@@ -4,7 +4,7 @@ import type { AffiliateStatsRow, TraderActivityRow, TraderStatsRow } from './Aff
 import type { AffiliateStatsRowRaw, TraderActivityRowRaw, TraderStatsRowRaw } from './AffiliateStatsService.types'
 import { isNumeric, isRecord, isString, toNumber } from '../utils/type-checking-utils'
 
-const BLOCKCHAIN_TO_CHAIN_ID: Record<string, number> = {
+const BLOCKCHAIN_TO_CHAIN_ID: Record<string, SupportedChainId> = {
   arbitrum: SupportedChainId.ARBITRUM_ONE,
   arbitrum_one: SupportedChainId.ARBITRUM_ONE,
   avalanche: SupportedChainId.AVALANCHE,
@@ -14,8 +14,6 @@ const BLOCKCHAIN_TO_CHAIN_ID: Record<string, number> = {
   ethereum: SupportedChainId.MAINNET,
   ink: SupportedChainId.INK,
   gnosis: SupportedChainId.GNOSIS_CHAIN,
-  // Linea is no longer supported, but Dune still returns its past trades, and an unmapped blockchain throws.
-  linea: 59144,
   mainnet: SupportedChainId.MAINNET,
   plasma: SupportedChainId.PLASMA,
   polygon: SupportedChainId.POLYGON,
@@ -102,9 +100,16 @@ export function normalizeTraderStatsRow(row: TraderStatsRowRaw): TraderStatsRow 
   }
 }
 
-export function normalizeTraderActivityRow(row: TraderActivityRowRaw): TraderActivityRow {
+/** Returns undefined for chains we don't serve, e.g. removed ones whose past trades are still on Dune. */
+export function normalizeTraderActivityRow(row: TraderActivityRowRaw): TraderActivityRow | undefined {
+  const chainId = BLOCKCHAIN_TO_CHAIN_ID[row.blockchain.trim().toLowerCase()]
+
+  if (!chainId) {
+    return undefined
+  }
+
   return {
-    chain_id: getChainId(row.blockchain),
+    chain_id: chainId,
     creation_date: row.creation_date,
     tx_hash: row.tx_hash,
     order_uid: row.order_uid,
@@ -138,17 +143,6 @@ export function normalizeAffiliateStatsRow(row: AffiliateStatsRowRaw): Affiliate
     active_traders: toNumber(row.active_traders, 'active_traders'),
     total_traders: toNumber(row.total_traders, 'total_traders'),
   }
-}
-
-function getChainId(blockchain: string): number {
-  const normalizedBlockchain = blockchain.trim().toLowerCase()
-  const chainId = BLOCKCHAIN_TO_CHAIN_ID[normalizedBlockchain]
-
-  if (!chainId) {
-    throw new Error(`Unsupported affiliate trader activity blockchain: ${blockchain}`)
-  }
-
-  return chainId
 }
 
 function toDecimalString(value: number | string, fieldName: string): string {

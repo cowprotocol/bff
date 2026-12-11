@@ -103,7 +103,7 @@ export class AffiliateStatsServiceImpl implements AffiliateStatsService {
     cacheKey: string
     queryId: number
     typeAssertion: (data: unknown) => data is T
-    mapRow: (row: T) => U
+    mapRow: (row: T) => U | undefined
   }): Promise<{ rows: U[]; lastUpdatedAt: string }> {
     const cached = this.getCache<U>(params.cacheKey)
     if (cached) {
@@ -132,8 +132,7 @@ export class AffiliateStatsServiceImpl implements AffiliateStatsService {
           lastUpdatedAt = result.execution_started_at || result.execution_ended_at || result.submitted_at
         }
 
-        const pageRows = result.result.rows.map(params.mapRow)
-        rows.push(...pageRows)
+        rows.push(...result.result.rows.flatMap((row) => params.mapRow(row) ?? []))
 
         if (total === null) {
           const metaTotal = result.result.metadata?.total_row_count
