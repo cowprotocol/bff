@@ -80,6 +80,11 @@ const schema = {
     COW_ANALYTICS_DATABASE_PASSWORD: {
       type: 'string',
     },
+
+    // Event bus
+    NATS_URL: {
+      type: 'string',
+    },
   },
 }
 

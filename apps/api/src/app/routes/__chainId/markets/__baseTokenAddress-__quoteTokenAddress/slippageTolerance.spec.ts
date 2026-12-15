@@ -5,12 +5,14 @@ import slippageTolerance from './slippageTolerance'
 
 const mockGetSlippageBps = jest.fn()
 const mockGetVolatilityDetails = jest.fn()
+const mockPublish = jest.fn()
 
 jest.mock('../../../../inversify.config', () => ({
   apiContainer: {
     get: () => ({
       getSlippageBps: () => mockGetSlippageBps(),
       getVolatilityDetails: () => mockGetVolatilityDetails(),
+      publish: (event: unknown) => mockPublish(event),
     }),
   },
 }))
@@ -55,7 +57,32 @@ it('does not cache a slippage response when the series is expiring', async () =>
   await app.close()
 })
 
+it('publishes the slippage it computed', async () => {
+  mockPublish.mockClear()
+  mockGetSlippageBps.mockImplementation(async () => 50)
+
+  const app = Fastify()
+  await app.register(slippageTolerance, { prefix: '/:chainId/markets/:baseTokenAddress-:quoteTokenAddress' })
+  const response = await app.inject({
+    method: 'GET',
+    url: `/1/markets/${BASE}-${QUOTE}/slippageTolerance`,
+    headers: { 'x-request-id': '3e2b2e98f4cf8cce1e1f97629c552d0d' },
+  })
+
+  expect(response.json()).toEqual({ slippageBps: 50 })
+  expect(mockPublish).toHaveBeenCalledTimes(1)
+  expect(mockPublish).toHaveBeenCalledWith({
+    chainId: 1,
+    name: 'slippageTolerance',
+    requestId: '3e2b2e98f4cf8cce1e1f97629c552d0d',
+    body: { baseToken: BASE.toLowerCase(), quoteToken: QUOTE.toLowerCase(), slippageBps: 50 },
+  })
+  await app.close()
+})
+
 it('uses the earliest series expiry for volatility details', async () => {
+  mockPublish.mockClear()
+
   mockGetVolatilityDetails
     .mockImplementationOnce(async () => {
       recordPriceSeriesCacheTtl(60)
@@ -72,5 +99,6 @@ it('uses the earliest series expiry for volatility details', async () => {
 
   expect(response.statusCode).toBe(200)
   expectCacheTtlAtMost(response.headers['cache-control'], 30)
+  expect(mockPublish).not.toHaveBeenCalled()
   await app.close()
 })

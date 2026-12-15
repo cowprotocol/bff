@@ -6,6 +6,7 @@ export * from './utils/telegramConnectToken'
 // Data-sources
 export * from './datasources/cms'
 export * from './datasources/cowApi'
+export * from './datasources/nats'
 export * from './datasources/orm/postgresOrm'
 export * from './datasources/postgresPlain'
 export * from './datasources/rabbitMq'
@@ -21,6 +22,10 @@ export { COINGECKO_PRO_BASE_URL } from './datasources/coingecko'
 export * from './repos/CacheRepository/CacheRepository'
 export * from './repos/CacheRepository/CacheRepositoryMemory'
 export * from './repos/CacheRepository/CacheRepositoryRedis'
+
+// Event bus repositories
+export * from './repos/EventBusRepository/EventBusRepository'
+export * from './repos/EventBusRepository/EventBusRepositoryNats'
 
 // Erc20Repository
 export * from './repos/Erc20Repository/Erc20Repository'

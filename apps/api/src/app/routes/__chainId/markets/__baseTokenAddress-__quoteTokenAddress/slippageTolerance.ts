@@ -1,6 +1,11 @@
 import { SlippageService, slippageServiceSymbol, VolatilityDetails } from '@cowprotocol/services'
 import { EVM_ADDRESS_PATTERN, SOL_ADDRESS_PATTERN } from '@cowprotocol/cow-sdk'
-import { PRICE_SERIES_CACHE_SECONDS, withPriceSeriesCacheTtl } from '@cowprotocol/repositories'
+import {
+  EventBusRepository,
+  eventBusRepositorySymbol,
+  PRICE_SERIES_CACHE_SECONDS,
+  withPriceSeriesCacheTtl,
+} from '@cowprotocol/repositories'
 import { FastifyPluginAsync } from 'fastify'
 import { FromSchema, JSONSchema } from 'json-schema-to-ts'
 import { CACHE_CONTROL_HEADER, getCacheControlHeaderValue } from '../../../../../utils/cache'
@@ -65,6 +70,12 @@ type RouteSchema = FromSchema<typeof routeSchema>
 type SuccessSchema = FromSchema<typeof successSchema>
 
 const slippageService: SlippageService = apiContainer.get(slippageServiceSymbol)
+const eventBusRepository: EventBusRepository = apiContainer.get(eventBusRepositorySymbol)
+
+/** EVM addresses in lower case, as the backend services publish them. Solana addresses are case sensitive. */
+function toEventAddress(address: string): string {
+  return address.startsWith('0x') ? address.toLowerCase() : address
+}
 
 const root: FastifyPluginAsync = async (fastify): Promise<void> => {
   // example (basic): http://localhost:3010/1/markets/0x6b175474e89094c44da98b954eedeac495271d0f-0x2260fac5e5542a773aa44fbcfedf7c193bc2c599/slippageTolerance
@@ -92,6 +103,20 @@ const root: FastifyPluginAsync = async (fastify): Promise<void> => {
       const { value: slippageBps, cacheTtlSeconds } = await withPriceSeriesCacheTtl(CACHE_SECONDS, () =>
         slippageService.getSlippageBps({ chainId, baseTokenAddress, quoteTokenAddress })
       )
+
+      // Cached responses are served before this handler runs, so this is one event per computed value
+      const requestId = request.headers['x-request-id']
+      eventBusRepository.publish({
+        chainId,
+        name: 'slippageTolerance',
+        requestId: typeof requestId === 'string' ? requestId : undefined,
+        body: {
+          baseToken: toEventAddress(baseTokenAddress),
+          quoteToken: toEventAddress(quoteTokenAddress),
+          slippageBps,
+        },
+      })
+
       reply.header(CACHE_CONTROL_HEADER, cacheTtlSeconds > 0 ? getCacheControlHeaderValue(cacheTtlSeconds) : 'no-store')
       reply.send({ slippageBps })
     }

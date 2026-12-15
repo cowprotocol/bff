@@ -2310,6 +2310,42 @@
   resolved "https://registry.npmjs.org/@microsoft/tsdoc/-/tsdoc-0.14.2.tgz"
   integrity sha512-9b8mPpKrfeGRuhFH5iO1iwCLeIIsV6+H1sRfxbkoGXIyQE2BTsPd9zqSqQJ+pv5sJ/hT5M1zvOFL02MnEezFug==
 
+"@nats-io/jetstream@^3.5.0":
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/@nats-io/jetstream/-/jetstream-3.5.0.tgz#5084727c5b33dcb55fc3ddf7d513dd1f0ab103f7"
+  integrity sha512-+auzo9mYvcsqq+H1ZBdSslkiPF96W4zbqpAT9Ni6ComcaA+j9cLpGGYYWpDqJCRrArZ8AxVAYvd7IxukZ/9z7w==
+  dependencies:
+    "@nats-io/nats-core" "3.5.0"
+
+"@nats-io/nats-core@3.5.0":
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/@nats-io/nats-core/-/nats-core-3.5.0.tgz#e90facdc0801256044dec54173059662fcdd6108"
+  integrity sha512-iHsKhlzINdpL27pxvbHhBLRs4mnAKDfYrXMReBDNqvhKb/yVxz+Vz2rXujBAUiMsfOXFzixUK4Uu/qNnDRjZvA==
+  dependencies:
+    "@nats-io/nkeys" "2.1.0"
+    "@nats-io/nuid" "3.1.0"
+
+"@nats-io/nkeys@2.1.0":
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/@nats-io/nkeys/-/nkeys-2.1.0.tgz#fb52504cbfdd3aed1c5279dd720ee8be3f15374b"
+  integrity sha512-vLMgwfPouG2Utp3hHUfdmMVEGEQ202tLES/pOAOfTJR5hwWGymm2mKuo3UMYv9kNw7awpcTBfEAljFqZcFm1lA==
+  dependencies:
+    tweetnacl "^1.0.3"
+
+"@nats-io/nuid@3.1.0":
+  version "3.1.0"
+  resolved "https://registry.yarnpkg.com/@nats-io/nuid/-/nuid-3.1.0.tgz#8334a973751841dc41349341bc0b6fafc7b7852d"
+  integrity sha512-NC+JksVZl0zwpwsO6aIvsivqcqzgI2db0gCris/bSdZx56CdyniphijTfcjieUpR4HwZEiiid67NEviQ16sveA==
+
+"@nats-io/transport-node@^3.5.0":
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/@nats-io/transport-node/-/transport-node-3.5.0.tgz#2654092b372192b82ece73ad923e030e78dc668c"
+  integrity sha512-5Ebt62tnQsrrb3p+aHJt0+zRHAkxbUhhD+8HnHNBTYRgXJ2X2LgvOD19EiiAISdW7yR4IQSmsdvpfX+I5oG5ew==
+  dependencies:
+    "@nats-io/nats-core" "3.5.0"
+    "@nats-io/nkeys" "2.1.0"
+    "@nats-io/nuid" "3.1.0"
+
 "@nicolo-ribaudo/semver-v6@^6.3.3":
   version "6.3.3"
   resolved "https://registry.npmjs.org/@nicolo-ribaudo/semver-v6/-/semver-v6-6.3.3.tgz"
@@ -8665,6 +8701,11 @@ tweetnacl@^0.14.3, tweetnacl@~0.14.0:
   version "0.14.5"
   resolved "https://registry.npmjs.org/tweetnacl/-/tweetnacl-0.14.5.tgz"
   integrity sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA==
+
+tweetnacl@^1.0.3:
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/tweetnacl/-/tweetnacl-1.0.3.tgz#ac0af71680458d8a6378d0d0d050ab1407d35596"
+  integrity sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==
 
 type-check@^0.4.0, type-check@~0.4.0:
   version "0.4.0"

@@ -14,6 +14,9 @@ import {
   Erc20RepositoryFallback,
   Erc20RepositoryNative,
   Erc20RepositoryViem,
+  EventBusRepository,
+  EventBusRepositoryNats,
+  EventBusRepositoryNoop,
   AffiliatesRepository,
   AffiliatesRepositoryCms,
   ExpiredOrdersRepository,
@@ -21,6 +24,7 @@ import {
   getViemClients,
   IndexerStateRepository,
   IndexerStateRepositoryPostgres,
+  natsJetStream,
   OnChainPlacedOrdersRepository,
   OnChainPlacedOrdersRepositoryPostgres,
   OrdersAppDataRepository,
@@ -74,6 +78,14 @@ export function getCacheRepository(): CacheRepository {
   }
 
   return new CacheRepositoryMemory()
+}
+
+export function getEventBusRepository(): EventBusRepository {
+  if (natsJetStream) {
+    return new EventBusRepositoryNats(natsJetStream)
+  }
+
+  return new EventBusRepositoryNoop()
 }
 
 export function getUsdRepositoryCow(cacheRepository: CacheRepository, erc20Repository: Erc20Repository): UsdRepository {
