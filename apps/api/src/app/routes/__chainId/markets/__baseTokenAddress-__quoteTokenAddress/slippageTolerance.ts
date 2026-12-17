@@ -1,5 +1,5 @@
 import { SlippageService, slippageServiceSymbol, VolatilityDetails } from '@cowprotocol/services'
-import { EVM_ADDRESS_PATTERN, SOL_ADDRESS_PATTERN } from '@cowprotocol/cow-sdk'
+import { EVM_ADDRESS_PATTERN, getAddressKey, SOL_ADDRESS_PATTERN } from '@cowprotocol/cow-sdk'
 import {
   EventBusRepository,
   eventBusRepositorySymbol,
@@ -72,11 +72,6 @@ type SuccessSchema = FromSchema<typeof successSchema>
 const slippageService: SlippageService = apiContainer.get(slippageServiceSymbol)
 const eventBusRepository: EventBusRepository = apiContainer.get(eventBusRepositorySymbol)
 
-/** EVM addresses in lower case, as the backend services publish them. Solana addresses are case sensitive. */
-function toEventAddress(address: string): string {
-  return address.startsWith('0x') ? address.toLowerCase() : address
-}
-
 const root: FastifyPluginAsync = async (fastify): Promise<void> => {
   // example (basic): http://localhost:3010/1/markets/0x6b175474e89094c44da98b954eedeac495271d0f-0x2260fac5e5542a773aa44fbcfedf7c193bc2c599/slippageTolerance
   // example (with optional params): http://localhost:3010/1/markets/0x6b175474e89094c44da98b954eedeac495271d0f-0x2260fac5e5542a773aa44fbcfedf7c193bc2c599/slippageTolerance?orderKind=sell&partiallyFillable=false&sellAmount=123456&expirationTimeInSeconds=1800
@@ -111,8 +106,10 @@ const root: FastifyPluginAsync = async (fastify): Promise<void> => {
         name: 'slippageTolerance',
         requestId: typeof requestId === 'string' ? requestId : undefined,
         body: {
-          baseToken: toEventAddress(baseTokenAddress),
-          quoteToken: toEventAddress(quoteTokenAddress),
+          // EVM addresses in lower case, as the backend services publish them
+          baseToken: getAddressKey(baseTokenAddress),
+          quoteToken: getAddressKey(quoteTokenAddress),
+          // 0 when the volatility of the pair is unknown: no estimate, not a tolerance of 0 bps
           slippageBps,
         },
       })

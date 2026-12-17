@@ -4,7 +4,7 @@ const mockJetstream = jest.fn()
 jest.mock('@nats-io/transport-node', () => ({ connect: mockConnect }))
 jest.mock('@nats-io/jetstream', () => ({ jetstream: mockJetstream }))
 
-describe('natsJetStream', () => {
+describe('getNatsJetStream', () => {
   const originalUrl = process.env.NATS_URL
 
   beforeEach(() => {
@@ -24,9 +24,17 @@ describe('natsJetStream', () => {
   it('does not connect without NATS_URL', async () => {
     delete process.env.NATS_URL
 
-    const { natsJetStream } = await import('./nats')
+    const { getNatsJetStream } = await import('./nats')
 
-    expect(natsJetStream).toBeNull()
+    expect(getNatsJetStream()).toBeNull()
+    expect(mockConnect).not.toHaveBeenCalled()
+  })
+
+  it('does not connect on import', async () => {
+    process.env.NATS_URL = 'nats://nats.example:4222'
+
+    await import('./nats')
+
     expect(mockConnect).not.toHaveBeenCalled()
   })
 
@@ -37,9 +45,9 @@ describe('natsJetStream', () => {
     mockConnect.mockResolvedValue(connection)
     mockJetstream.mockReturnValue(client)
 
-    const { natsJetStream } = await import('./nats')
+    const { getNatsJetStream } = await import('./nats')
 
-    await expect(natsJetStream).resolves.toBe(client)
+    await expect(getNatsJetStream()).resolves.toBe(client)
     expect(mockJetstream).toHaveBeenCalledWith(connection)
     expect(mockConnect).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -48,5 +56,15 @@ describe('natsJetStream', () => {
         maxReconnectAttempts: -1,
       })
     )
+  })
+
+  it('opens one connection for all callers', async () => {
+    process.env.NATS_URL = 'nats://nats.example:4222'
+    mockConnect.mockResolvedValue({})
+
+    const { getNatsJetStream } = await import('./nats')
+
+    expect(getNatsJetStream()).toBe(getNatsJetStream())
+    expect(mockConnect).toHaveBeenCalledTimes(1)
   })
 })

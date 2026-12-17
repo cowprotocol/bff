@@ -21,10 +21,10 @@ import {
   AffiliatesRepositoryCms,
   ExpiredOrdersRepository,
   ExpiredOrdersRepositoryPostgres,
+  getNatsJetStream,
   getViemClients,
   IndexerStateRepository,
   IndexerStateRepositoryPostgres,
-  natsJetStream,
   OnChainPlacedOrdersRepository,
   OnChainPlacedOrdersRepositoryPostgres,
   OrdersAppDataRepository,
@@ -81,6 +81,7 @@ export function getCacheRepository(): CacheRepository {
 }
 
 export function getEventBusRepository(): EventBusRepository {
+  const natsJetStream = getNatsJetStream()
   if (natsJetStream) {
     return new EventBusRepositoryNats(natsJetStream)
   }
