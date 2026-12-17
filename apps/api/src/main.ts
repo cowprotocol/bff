@@ -9,6 +9,9 @@ const port = process.env.PORT ? Number(process.env.PORT) : 3001
 // Instantiate Fastify with some config
 export const server = Fastify({
   logger,
+  // The id ingress-nginx gives each request, so the BFF's log lines and the events it publishes carry
+  // the id of the ingress logs and the backend services. Generated when the header is missing.
+  requestIdHeader: 'x-request-id',
 })
 
 // Register your application as a normal plugin.

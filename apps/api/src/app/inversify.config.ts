@@ -7,6 +7,8 @@ import {
   duneRepositorySymbol,
   Erc20Repository,
   erc20RepositorySymbol,
+  EventBusRepository,
+  eventBusRepositorySymbol,
   isCmsEnabled,
   isDuneEnabled,
   PushNotificationsRepository,
@@ -25,6 +27,7 @@ import {
   getCacheRepository,
   getDuneRepository,
   getErc20Repository,
+  getEventBusRepository,
   getAffiliatesRepository,
   getPushNotificationsRepository,
   getPushSubscriptionsRepository,
@@ -90,12 +93,15 @@ export function getApiContainer(): Container {
   const pushNotificationsRepository = getPushNotificationsRepository()
   const pushSubscriptionsRepository = getPushSubscriptionsRepository()
   const affiliatesRepository = getAffiliatesRepository()
+  const eventBusRepository = getEventBusRepository()
 
   apiContainer.bind<Erc20Repository>(erc20RepositorySymbol).toConstantValue(erc20Repository)
 
   apiContainer.bind<SimulationRepository>(tenderlyRepositorySymbol).toConstantValue(simulationRepository)
 
   apiContainer.bind<CacheRepository>(cacheRepositorySymbol).toConstantValue(cacheRepository)
+
+  apiContainer.bind<EventBusRepository>(eventBusRepositorySymbol).toConstantValue(eventBusRepository)
 
   apiContainer.bind<UsdRepository>(usdRepositorySymbol).toConstantValue(usdRepository)
 
