@@ -5,7 +5,8 @@
 # Tip: Modify "docker-build" options in project.json to change docker build args.
 #
 # Run the container with `docker run -p 3000:3000 -t api`.
-FROM docker.io/node:lts-alpine AS builder
+# Pinned rather than lts-alpine: 26.15.0 crashed on malformed deeply nested JSON (nodejs/node#67287).
+FROM docker.io/node:26.15.1-alpine AS builder
 RUN command -v yarn >/dev/null || npm install -g yarn@1.22.22
 
 # Do not start the Nx daemon in the build container.
@@ -26,7 +27,7 @@ RUN yarn install --frozen-lockfile
 COPY . .
 RUN yarn nx run api:build
 
-FROM docker.io/node:lts-alpine
+FROM docker.io/node:26.15.1-alpine
 RUN command -v yarn >/dev/null || npm install -g yarn@1.22.22
 
 ENV HOST=0.0.0.0
