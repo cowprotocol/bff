@@ -94,6 +94,9 @@ const root: FastifyPluginAsync = async (fastify): Promise<void> => {
   }>(
     '/details',
     {
+      // 100 addresses is ~4.5 KB (~5 KB pretty-printed). Larger bodies get a 413 before JSON.parse,
+      // so they can't reach parser bugs like nodejs/node#67287, which crashed prod on Node 26.15.0.
+      bodyLimit: 8 * 1024,
       schema: {
         description: 'Get details (name, symbol, decimals) for multiple tokens',
         tags: ['tokens'],
