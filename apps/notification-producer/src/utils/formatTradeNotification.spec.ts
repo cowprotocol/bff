@@ -107,6 +107,38 @@ describe('formatTradeNotification', () => {
     })
   })
 
+  describe.each([OrderKind.SELL, OrderKind.BUY])('%s order', (kind) => {
+    it.each([
+      ['1', '<0.01'],
+      ['12345', '1.23'],
+      ['998999', '99.89'],
+      ['999000', '100'],
+      ['999999', '100'],
+    ])('shows a fill of %s/1000000 as %s%%', (executed, percentage) => {
+      // The other side stays unfilled, so reading the wrong amounts fails the test
+      const filled = { amount: '1000000', executed }
+      const unfilled = { amount: '1000', executed: '0' }
+      const [sell, buy] = kind === OrderKind.SELL ? [filled, unfilled] : [unfilled, filled]
+
+      const { message } = formatTradeNotification({
+        ...common,
+        orderClass: 'limit',
+        order: {
+          partiallyFillable: true,
+          kind,
+          sellAmount: sell.amount,
+          buyAmount: buy.amount,
+          executedSellAmount: sell.executed,
+          executedBuyAmount: buy.executed,
+        },
+        orderAmounts: { sell: '1 USDC', buy: '1000 COW' },
+        executedAmounts: { sell: '1 USDC', buy: '1000 COW' },
+      })
+
+      expect(message).toContain(`is now ${percentage}% filled.`)
+    })
+  })
+
   it('formats a TWAP notification without an unavailable part count', () => {
     expect(formatTradeNotification({ ...common, orderClass: 'twap' })).toEqual({
       title: '✅ A TWAP part filled at 12:42 UTC',
