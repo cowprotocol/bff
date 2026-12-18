@@ -1,5 +1,6 @@
 import { OrderKind } from '@cowprotocol/cow-sdk'
 import { NotificationOrder } from '@cowprotocol/repositories'
+import { formatUnits } from 'viem'
 import { formatOrderNotification, ORDER_NOTIFICATION_EMOJI } from './formatOrderNotification'
 
 type FormattedAmounts = { sell: string; buy: string }
@@ -75,18 +76,24 @@ function tradeMessage({ sell, buy }: FormattedAmounts) {
 }
 
 function fillPercentage(order: NonNullable<FormatTradeNotificationParams['order']>) {
-  const [executedAmount, totalAmount] =
-    order.kind === OrderKind.SELL
-      ? [order.executedSellAmount, order.sellAmount]
-      : [order.executedBuyAmount, order.buyAmount]
+  const [executed, total] = executedAndTotal(order)
+  const basisPoints = (executed * 10_000n) / total
 
-  return (BigInt(executedAmount) * 100n) / BigInt(totalAmount)
+  return basisPoints === 0n && executed > 0n ? '<0.01' : formatUnits(basisPoints, 2)
 }
 
+// Same 99.9% threshold as the expired-orders query: the remainder is usually a rounding leftover
+// or too small to settle on its own, so the order won't trade again
 function isOrderFullyFilled(order: NonNullable<FormatTradeNotificationParams['order']>): boolean {
   if (!order.partiallyFillable) return true
 
+  const [executed, total] = executedAndTotal(order)
+
+  return executed * 1000n >= total * 999n
+}
+
+function executedAndTotal(order: NonNullable<FormatTradeNotificationParams['order']>): [bigint, bigint] {
   return order.kind === OrderKind.SELL
-    ? BigInt(order.executedSellAmount) >= BigInt(order.sellAmount)
-    : BigInt(order.executedBuyAmount) >= BigInt(order.buyAmount)
+    ? [BigInt(order.executedSellAmount), BigInt(order.sellAmount)]
+    : [BigInt(order.executedBuyAmount), BigInt(order.buyAmount)]
 }
