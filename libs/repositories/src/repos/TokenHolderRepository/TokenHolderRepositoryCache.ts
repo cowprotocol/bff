@@ -3,6 +3,7 @@ import { SupportedChainId } from '@cowprotocol/cow-sdk'
 import { CacheRepository } from '../CacheRepository/CacheRepository'
 import { getCacheKey, PartialCacheKey } from '../../utils/cache'
 import { TokenHolderPoint, TokenHolderRepository } from './TokenHolderRepository'
+import { logger } from '@cowprotocol/shared'
 
 const NULL_VALUE = 'null'
 
@@ -53,11 +54,16 @@ export class TokenHolderRepositoryCache implements TokenHolderRepository {
     return undefined
   }
 
-  private async cacheValue(props: { key: string; value: TokenHolderPoint[] | null }): Promise<void> {
+  private cacheValue(props: { key: string; value: TokenHolderPoint[] | null }): void {
     const { key, value } = props
 
     const cacheTimeSeconds = value === null ? this.cacheTimeNullSeconds : this.cacheTimeValueSeconds
 
-    await this.cache.set(key, value === null ? NULL_VALUE : JSON.stringify(value), cacheTimeSeconds)
+    // Fire and forget: cache write failures must not fail the request.
+    this.cache.set(key, value === null ? NULL_VALUE : JSON.stringify(value), cacheTimeSeconds).catch((error) => {
+      logger.warn(
+        `TokenHolderRepositoryCache: failed to cache ${key}: ${error instanceof Error ? error.message : error}`
+      )
+    })
   }
 }
