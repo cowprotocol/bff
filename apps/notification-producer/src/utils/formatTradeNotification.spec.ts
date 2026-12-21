@@ -85,6 +85,30 @@ describe('formatTradeNotification', () => {
     })
   })
 
+  // 100% is intentional: the leftover won't trade on its own, and "You received" shows the real amount
+  it('reports a buy order at 99.9% as 100% filled with the amount actually received', () => {
+    expect(
+      formatTradeNotification({
+        ...common,
+        orderClass: 'limit',
+        order: {
+          partiallyFillable: true,
+          kind: OrderKind.BUY,
+          sellAmount: '1000000000',
+          buyAmount: '1000000000000000000000',
+          executedSellAmount: '999000000',
+          executedBuyAmount: '999000000000000000000',
+        },
+        orderAmounts: { sell: '1000 USDC', buy: '1000 COW' },
+        executedAmounts: { sell: '999 USDC', buy: '999 COW' },
+      })
+    ).toEqual({
+      title: '✅ Limit order filled at 12:42 UTC',
+      message:
+        'Your limit order to trade 1000 USDC → 1000 COW is now 100% filled. You received 999 COW.\n\nAccount: 0x1234…7890\nChain: Arbitrum One',
+    })
+  })
+
   it('formats a partially filled limit order with its completion percentage', () => {
     expect(
       formatTradeNotification({
