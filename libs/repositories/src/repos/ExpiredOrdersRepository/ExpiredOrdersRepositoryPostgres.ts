@@ -46,6 +46,8 @@ export class ExpiredOrdersRepositoryPostgres implements ExpiredOrdersRepository 
             FROM orders o
             WHERE o.valid_to > $1
               AND o.valid_to <= $2
+              -- Off-chain cancellations (CoW Swap's default) only set this column
+              AND o.cancellation_timestamp IS NULL
         )
         SELECT
             o.uid, o.kind, o.owner, o.receiver, o.valid_to, o.sell_token, o.buy_token, o.sell_amount, o.buy_amount
