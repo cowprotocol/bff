@@ -343,6 +343,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/canonical_batch_schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get when the next canonical batch starts.
+         * @description **UNSTABLE**: exists for the CoW Swap frontend; its path, response and semantics can change without notice.
+         *
+         *     Orders with `enableWaitForCow` in their `appData` stay out of auctions until the next canonical batch. Canonical batches start at the Unix times that are a multiple of `intervalSeconds`. An order placed now is expected to join `nextBatch`, but one the backend first sees after `nextBatch` started joins the batch after it.
+         *
+         */
+        get: operations["getCanonicalBatchSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app_data/{app_data_hash}": {
         parameters: {
             query?: never;
@@ -801,9 +824,15 @@ export interface components {
             /** @description Full `appData`, which the contract-level `appData` is a hash of. See `OrderCreation` for more information.
              *      */
             fullAppData?: string | null;
-            /** @description Earliest time (unix seconds) at which the order may enter a batch auction, taken from the order's `appData`. Omitted when the order has no lower bound (eligible immediately). Mutually exclusive with `enableFastPath`: an order that sets both is rejected.
+            /** @description Earliest time (unix seconds) at which the order may enter a batch auction, taken from the order's `appData`. Omitted when the order has no lower bound (eligible immediately). Mutually exclusive with `enableFastPath` and `enableWaitForCow`: an order that sets more than one of them is rejected. For orders with `enableWaitForCow`, the backend sets it to the canonical batch the order joins, shortly after the order is placed.
              *      */
             validFrom?: number | null;
+            /**
+             * @description Whether the order requested the wait-for-CoW execution mode via the `enableWaitForCow` flag in its `appData`. Such orders are held back until the next canonical batch auction starts to give them a higher chance to be matched with a counterparty (a CoW). Different protocol fees may apply, e.g. no volume fee. Omitted when `false`. Mutually exclusive with `enableFastPath` and `validFrom`, and not supported for presign orders (`WaitForCowPreSignUnsupported`). Orders and quotes are rejected with `WaitForCowDisabled` when canonical batches are not enabled; see `GET /api/v1/canonical_batch_schedule`.
+             *
+             * @default false
+             */
+            waitForCow: boolean;
             /** @description The address of the CoW Protocol settlement contract that this order is valid for. Orders are only valid on the settlement contract they were signed for.
              *      */
             settlementContract: components["schemas"]["Address"];
@@ -823,6 +852,16 @@ export interface components {
                 /** @description Interactions to be executed after the order's trade. These can be used for cleanup or follow-up operations.
                  *      */
                 post?: components["schemas"]["InteractionData"][];
+            };
+        };
+        /** @description One element of the `POST /api/v1/orders/by_uids` response: either the full order, or its UID and a description of what went wrong.
+         *      */
+        OrderByUidResult: {
+            order: components["schemas"]["Order"];
+        } | {
+            error: {
+                uid: components["schemas"]["UID"];
+                description: string;
             };
         };
         /** @description A solvable order included in the current batch auction. Contains the data forwarded to solvers for solving.
@@ -881,7 +920,7 @@ export interface components {
             signature: components["schemas"]["Signature"];
             /** @description The fee policies that are used to compute the protocol fees for this order.
              *      */
-            protocolFees: components["schemas"]["FeePolicy"][];
+            protocolFees: components["schemas"]["AuctionFeePolicy"][];
             /** @description A winning quote.
              *      */
             quote?: components["schemas"]["Quote"];
@@ -1019,8 +1058,22 @@ export interface components {
         PreSignature: string;
         OrderPostError: {
             /** @enum {string} */
-            errorType: "DuplicatedOrder" | "QuoteNotFound" | "QuoteNotVerified" | "InvalidQuote" | "MissingFrom" | "WrongOwner" | "InvalidEip1271Signature" | "InsufficientBalance" | "InsufficientAllowance" | "InvalidSignature" | "SellAmountOverflow" | "TransferSimulationFailed" | "ZeroAmount" | "IncompatibleSigningScheme" | "TooManyLimitOrders" | "TooMuchGas" | "UnsupportedBuyTokenDestination" | "UnsupportedSellTokenSource" | "UnsupportedOrderType" | "InsufficientValidTo" | "ExcessiveValidTo" | "InvalidNativeSellToken" | "SameBuyAndSellToken" | "UnsupportedToken" | "InvalidAppData" | "AppDataHashMismatch" | "AppDataMismatch" | "AppdataFromMismatch" | "MetadataSerializationFailed" | "OldOrderActivelyBidOn";
+            errorType: "DuplicatedOrder" | "QuoteNotFound" | "QuoteNotVerified" | "InvalidQuote" | "MissingFrom" | "WrongOwner" | "InvalidEip1271Signature" | "InsufficientBalance" | "InsufficientAllowance" | "InvalidSignature" | "SellAmountOverflow" | "TransferSimulationFailed" | "ZeroAmount" | "IncompatibleSigningScheme" | "TooManyLimitOrders" | "TooMuchGas" | "UnsupportedBuyTokenDestination" | "UnsupportedSellTokenSource" | "UnsupportedOrderType" | "InsufficientValidTo" | "ExcessiveValidTo" | "InvalidNativeSellToken" | "SameBuyAndSellToken" | "UnsupportedToken" | "InvalidAppData" | "AppDataHashMismatch" | "AppDataMismatch" | "AppdataFromMismatch" | "MetadataSerializationFailed" | "OldOrderActivelyBidOn" | "WaitForCowDisabled" | "InsufficientValidToForCanonicalBatch" | "WaitForCowPreSignUnsupported";
             description: string;
+        };
+        /** @description When the next canonical batch starts. */
+        CanonicalBatchSchedule: {
+            /** @description Seconds between two canonical batch times. */
+            intervalSeconds: number;
+            /** @description The next canonical batch time, in Unix seconds. Equal to the current time when a batch starts right now.
+             *      */
+            nextBatch: number;
+            /** @description Seconds until `nextBatch` by the server's clock, so a countdown doesn't depend on the client's clock.
+             *      */
+            secondsUntilNextBatch: number;
+            /** @description The smallest `validTo`, in Unix seconds, that an order with `enableWaitForCow` should use.
+             *      */
+            nextBatchValidTo: number;
         };
         OrderCancellationError: {
             /** @enum {string} */
@@ -1037,14 +1090,14 @@ export interface components {
          *       `TradingOutsideAllowedWindow`, `UnsupportedBuyTokenDestination`,
          *       `UnsupportedOrderType`, `UnsupportedPriceQuality`,
          *       `UnsupportedSellTokenSource`,
-         *       `UnsupportedToken`
+         *       `UnsupportedToken`, `WaitForCowDisabled`
          *     * 403: `Forbidden`
          *     * 404: `NoLiquidity`
          *     * 500: `InternalServerError`
          *      */
         PriceEstimationError: {
             /** @enum {string} */
-            errorType: "AppDataHashMismatch" | "CustomSolverError" | "ExcessiveValidTo" | "Forbidden" | "InsufficientLiquidity" | "InsufficientValidTo" | "InternalServerError" | "InvalidAppData" | "InvalidNativeSellToken" | "NoLiquidity" | "QuoteNotVerified" | "SameBuyAndSellToken" | "SellAmountDoesNotCoverFee" | "TokenTemporarilySuspended" | "TradingOutsideAllowedWindow" | "UnsupportedBuyTokenDestination" | "UnsupportedOrderType" | "UnsupportedPriceQuality" | "UnsupportedSellTokenSource" | "UnsupportedToken";
+            errorType: "AppDataHashMismatch" | "CustomSolverError" | "ExcessiveValidTo" | "Forbidden" | "InsufficientLiquidity" | "InsufficientValidTo" | "InternalServerError" | "InvalidAppData" | "InvalidNativeSellToken" | "NoLiquidity" | "QuoteNotVerified" | "SameBuyAndSellToken" | "SellAmountDoesNotCoverFee" | "TokenTemporarilySuspended" | "TradingOutsideAllowedWindow" | "UnsupportedBuyTokenDestination" | "UnsupportedOrderType" | "UnsupportedPriceQuality" | "UnsupportedSellTokenSource" | "UnsupportedToken" | "WaitForCowDisabled";
             description: string;
             /** @description Optional error-specific payload: `SellAmountDoesNotCoverFee` returns an object with `fee_amount`. */
             data?: Record<string, never>;
@@ -1151,7 +1204,7 @@ export interface components {
              *      */
             verified: boolean;
             /**
-             * @description Protocol fee in basis points (e.g., "2" for 0.02%). This represents the volume-based fee policy. Only present when a volume fee is configured.
+             * @description Protocol fee in basis points (e.g., "2" for 0.02%). This represents the volume-based fee policy. Only present when the quoted order pays a volume fee, which can depend on its `appData` (e.g. `enableWaitForCow`).
              *
              * @example 2
              */
@@ -1337,6 +1390,27 @@ export interface components {
             volume: components["schemas"]["Volume"];
         } | {
             priceImprovement: components["schemas"]["PriceImprovement"];
+        };
+        /**
+         * @description Who a protocol fee benefits. Missing means `protocol`. The solver's own fee is not part of the API.
+         *
+         * @enum {string}
+         */
+        FeeOrigin: "protocol" | "partner";
+        /** @description A fee policy of an order in the auction. It is a `FeePolicy` that also says who the fee benefits.
+         *      */
+        AuctionFeePolicy: {
+            surplus: components["schemas"]["Surplus"] & {
+                origin?: components["schemas"]["FeeOrigin"];
+            };
+        } | {
+            volume: components["schemas"]["Volume"] & {
+                origin?: components["schemas"]["FeeOrigin"];
+            };
+        } | {
+            priceImprovement: components["schemas"]["PriceImprovement"] & {
+                origin?: components["schemas"]["FeeOrigin"];
+            };
         };
         ExecutedProtocolFee: {
             policy?: components["schemas"]["FeePolicy"];
@@ -1705,14 +1779,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        order: components["schemas"]["Order"];
-                    } | {
-                        error: {
-                            uid: components["schemas"]["UID"];
-                            description: string;
-                        };
-                    };
+                    "application/json": components["schemas"]["OrderByUidResult"][];
                 };
             };
             /** @description Request array size larger than 128 or unable to parse request body as valid JSON. */
@@ -2271,6 +2338,33 @@ export interface operations {
                 content: {
                     "text/plain": unknown;
                 };
+            };
+        };
+    };
+    getCanonicalBatchSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The canonical batch schedule. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanonicalBatchSchedule"];
+                };
+            };
+            /** @description Canonical batches are not enabled. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
