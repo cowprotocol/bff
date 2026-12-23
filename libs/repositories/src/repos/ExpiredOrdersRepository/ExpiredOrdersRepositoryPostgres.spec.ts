@@ -24,7 +24,9 @@ describe('ExpiredOrdersRepositoryPostgres', () => {
       nowTimestamp: 2,
     })
 
+    // No DB in this suite, so pin the whole window predicate: an OR or a dropped filter fails
     const [sql] = query.mock.calls[0]
-    expect(sql).toContain('o.cancellation_timestamp IS NULL')
+    const normalisedSql = sql.replace(/--.*$/gm, '').replace(/\s+/g, ' ')
+    expect(normalisedSql).toContain('WHERE o.valid_to > $1 AND o.valid_to <= $2 AND o.cancellation_timestamp IS NULL )')
   })
 })
