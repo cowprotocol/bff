@@ -4,6 +4,7 @@ import { TokenHolderRepository } from './TokenHolderRepository'
 import { SupportedChainId } from '@cowprotocol/cow-sdk'
 import { NULL_ADDRESS, WETH } from '../../../test/mock'
 import { CacheRepositoryRedis } from '../CacheRepository/CacheRepositoryRedis'
+import { logger } from '@cowprotocol/shared'
 
 const CACHE_VALUE_SECONDS = 10
 const CACHE_NULL_SECONDS = 20
@@ -56,6 +57,26 @@ describe('TokenHolderRepositoryCache', () => {
   const HOLDERS_2_STRING = JSON.stringify(HOLDERS_2)
 
   describe('getTopTokenHolders', () => {
+    it('should return token holders even if the cache write fails', async () => {
+      redisMock.get.mockResolvedValue(null)
+      proxyMock.getTopTokenHolders.mockResolvedValue(HOLDERS_2)
+      redisMock.set.mockRejectedValueOnce(new Error('Redis unavailable'))
+
+      const warnSpy = jest.spyOn(logger, 'warn')
+
+      try {
+        const tokenHolders = await tokenHoldersRepositoryCache.getTopTokenHolders(chainId, WETH)
+
+        expect(tokenHolders).toStrictEqual(HOLDERS_2)
+
+        await new Promise<void>((resolve) => setImmediate(resolve))
+
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Redis unavailable'))
+      } finally {
+        warnSpy.mockRestore()
+      }
+    })
+
     it('should return token holders from cache', async () => {
       // GIVEN: Cached value HOLDERS_1
       redisMock.get.mockResolvedValue(HOLDERS_1_STRING)
