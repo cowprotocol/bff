@@ -75,19 +75,19 @@ const successSchema = {
                   type: ['array', 'null'],
                   items: {
                     type: 'object',
+                    additionalProperties: true,
                   },
                 },
               },
             },
+            // No `type` for original and dirty: the serializer drops the properties of an object whose schema lists none
             original: {
               title: 'Original',
               description: 'Original value before the state change',
-              type: ['string', 'number', 'boolean', 'object', 'array', 'null'],
             },
             dirty: {
               title: 'Dirty',
               description: 'New value after the state change',
-              type: ['string', 'number', 'boolean', 'object', 'array', 'null'],
             },
             raw: {
               title: 'Raw Elements',

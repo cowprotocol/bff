@@ -9,6 +9,22 @@ function findExistingDiffIndex(accumulatedStateDiff: StateDiff[], diff: StateDif
   return accumulatedStateDiff.findIndex((item) => item.soltype && `${item.address}-${item.soltype.name}` === diffKey)
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// Helper function to merge decoded values, where `override` wins for what both define
+function mergeValues<T>(base: T, override: T): T {
+  if (!isRecord(base) || !isRecord(override)) return override
+
+  const merged: Record<string, unknown> = { ...base }
+  Object.entries(override).forEach(([key, value]) => {
+    merged[key] = mergeValues(merged[key], value)
+  })
+
+  return merged as T
+}
+
 // Helper function to process regular diffs (with complete soltype, original, dirty data)
 function processRegularDiff(accumulatedStateDiff: StateDiff[], diff: StateDiff): StateDiff[] {
   const existingIndex = findExistingDiffIndex(accumulatedStateDiff, diff)
@@ -18,9 +34,10 @@ function processRegularDiff(accumulatedStateDiff: StateDiff[], diff: StateDiff):
     accumulatedStateDiff.push(structuredClone<typeof diff>(diff))
   } else {
     // Update existing entry - keep original values, update dirty values
-
-    // Update dirty values
-    accumulatedStateDiff[existingIndex].dirty = structuredClone<typeof diff.dirty>(diff.dirty)
+    // Mappings and structs only list the keys that a simulation changed, so both sides are merged key by key
+    const existing = accumulatedStateDiff[existingIndex]
+    existing.original = mergeValues(structuredClone<typeof diff.original>(diff.original), existing.original)
+    existing.dirty = mergeValues(existing.dirty, structuredClone<typeof diff.dirty>(diff.dirty))
 
     // Handle raw updates if present
     if (diff.raw) {
