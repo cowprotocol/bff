@@ -17,12 +17,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function mergeValues<T>(base: T, override: T): T {
   if (!isRecord(base) || !isRecord(override)) return override
 
-  const merged: Record<string, unknown> = { ...base }
+  const merged = new Map(Object.entries(base))
   Object.entries(override).forEach(([key, value]) => {
-    merged[key] = mergeValues(merged[key], value)
+    merged.set(key, mergeValues(merged.get(key), value))
   })
 
-  return merged as T
+  return Object.fromEntries(merged) as T
 }
 
 // Helper function to process regular diffs (with complete soltype, original, dirty data)

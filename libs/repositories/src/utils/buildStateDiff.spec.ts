@@ -34,6 +34,17 @@ describe('buildStateDiff', () => {
     expect(second).toEqual([diffOf('balanceOf', { alice: '100', bob: '0' }, { alice: '10', bob: '50' })])
   })
 
+  it('keeps a later key that is named like an object property', () => {
+    const later = (value: string) => JSON.parse(`{ "__proto__": "${value}", "constructor": "${value}" }`)
+
+    const [, second] = buildStateDiff([
+      [diffOf('names', { alice: '0' }, { alice: '1' })],
+      [diffOf('names', later('0'), later('2'))],
+    ])
+
+    expect(JSON.stringify(second[0].dirty)).toBe('{"alice":"1","__proto__":"2","constructor":"2"}')
+  })
+
   it('replaces values that are not keyed', () => {
     const [, second] = buildStateDiff([
       [diffOf('totalSupply', '1', '2'), diffOf('owners', ['a'], ['a', 'b'])],
