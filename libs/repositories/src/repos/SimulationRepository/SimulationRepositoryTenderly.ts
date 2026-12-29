@@ -107,7 +107,8 @@ export class SimulationRepositoryTenderly implements SimulationRepository {
         method: 'POST',
         body: JSON.stringify({ simulations }),
         headers: {
-          'X-Access-Key': TENDERLY_API_KEY,
+          'Content-Type': 'application/json',
+          ...(TENDERLY_API_KEY && { 'X-Access-Key': TENDERLY_API_KEY }),
         },
       })
       const response = await readJsonWithLimit<TenderlyBundleSimulationResponse | SimulationError>(res)

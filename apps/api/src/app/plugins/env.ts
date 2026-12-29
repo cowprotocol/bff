@@ -51,6 +51,12 @@ const schema = {
     TENDERLY_API_KEY: {
       type: 'string',
     },
+    TENDERLY_API_URL: {
+      type: 'string',
+    },
+    TENDERLY_DASHBOARD_URL: {
+      type: 'string',
+    },
     TENDERLY_PROJECT_NAME: {
       type: 'string',
     },
